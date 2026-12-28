@@ -36,6 +36,9 @@ services:
         value: https://api.groq.com/openai/v1
       - key: AI_MODEL
         value: openai/gpt-oss-120b
+      # Reads photos of printed menus (gpt-oss reads text only)
+      - key: AI_VISION_MODEL
+        value: qwen/qwen3.8-27b
       - key: AI_TIMEOUT_SECONDS
         value: "45"
       - key: AI_API_KEY

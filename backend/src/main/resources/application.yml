@@ -41,6 +41,8 @@ swaadh:
     timeout-seconds: ${AI_TIMEOUT_SECONDS:90}
     temperature: ${AI_TEMPERATURE:0.2}
     context-tokens: ${AI_CONTEXT_TOKENS:8192}
+    # The model that reads photos of printed menus. Empty: the waiter's model. Set it when that one reads text only.
+    vision-model: ${AI_VISION_MODEL:}
   # PINs for the first restaurant only, when it is made from the sample data or an older database.
   # Every restaurant's owner changes its PINs in Settings.
   pins:

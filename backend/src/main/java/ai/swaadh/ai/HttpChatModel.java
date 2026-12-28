@@ -56,6 +56,12 @@ abstract class HttpChatModel implements ChatModel {
             String reply = client.post().uri(path).contentType(MediaType.APPLICATION_JSON).body(json.writeValueAsString(body))
                     .retrieve().body(String.class);
             return json.readTree(reply);
+        } catch (org.springframework.web.client.RestClientResponseException e) {
+            // The service answered but refused, e.g. a model that can't read pictures or a used-up daily limit.
+            // Its own words say why; they never contain the key.
+            String why = e.getResponseBodyAsString();
+            throw new Unavailable("The language model refused (" + e.getStatusCode().value() + "): "
+                    + (why.length() > 400 ? why.substring(0, 400) : why), e);
         } catch (RestClientException | JacksonException e) {
             lastReady = false;
             throw new Unavailable("The language model did not answer: " + e.getMessage(), e);

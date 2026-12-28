@@ -47,7 +47,7 @@ class OllamaChatModel extends HttpChatModel {
     @Override
     public String readPicture(String instructions, byte[] picture) {
         Map<String, Object> body = new LinkedHashMap<>();
-        body.put("model", settings.model());
+        body.put("model", settings.pictureModel());
         body.put("messages", List.of(Map.of("role", "user", "content", instructions,
                 "images", List.of(java.util.Base64.getEncoder().encodeToString(picture)))));
         body.put("stream", false);

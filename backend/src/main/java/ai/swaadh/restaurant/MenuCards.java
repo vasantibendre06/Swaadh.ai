@@ -77,6 +77,15 @@ public class MenuCards {
             answer = model.readPicture(INSTRUCTIONS, photo);
         } catch (ChatModel.Unavailable e) {
             log.warn("Reading a menu photo failed: {}", e.getMessage());
+            String why = String.valueOf(e.getMessage());
+            if (why.contains("refused (429)")) {
+                throw Problem.unavailable("ai_unavailable",
+                        "The free AI has reached its limit for now. Try again in a few minutes, or add dishes by hand.");
+            }
+            if (why.contains("refused (400)") || why.contains("refused (404)")) {
+                throw Problem.unavailable("ai_unavailable", "The AI model set up for reading menus can't read photos. "
+                        + "Set AI_VISION_MODEL to a model that reads pictures, or add dishes by hand.");
+            }
             throw Problem.unavailable("ai_unavailable",
                     "The AI couldn't read this photo just now. Try again, or add dishes by hand.");
         }

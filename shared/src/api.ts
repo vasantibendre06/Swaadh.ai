@@ -10,7 +10,8 @@ export async function api<T = void>(method: 'GET' | 'POST' | 'PUT' | 'PATCH' | '
   try {
     response = await fetch(url, {
       method,
-      headers: body === undefined ? undefined : { 'Content-Type': 'application/json' },
+      // Tells the server this page is the current version; pages saved by a browser before it don't send it.
+      headers: body === undefined ? { 'X-Swaadh-Page': '2' } : { 'Content-Type': 'application/json', 'X-Swaadh-Page': '2' },
       body: body === undefined ? undefined : JSON.stringify(body),
     })
   } catch {

@@ -13,9 +13,13 @@ import jakarta.servlet.http.HttpServletRequest;
 @Component
 class PublicAddress {
     private final AppSettings settings;
+    /** The https port for phones, or 0 when there isn't one. Phones only allow the microphone on https. */
+    private final int httpsPort;
 
-    PublicAddress(AppSettings settings) {
+    PublicAddress(AppSettings settings, @org.springframework.beans.factory.annotation.Value("${swaadh.https-port:0}") int port,
+            @org.springframework.beans.factory.annotation.Value("${swaadh.https-keystore:}") String keystore) {
         this.settings = settings;
+        this.httpsPort = port > 0 && !keystore.isBlank() && java.nio.file.Files.isReadable(java.nio.file.Path.of(keystore)) ? port : 0;
     }
 
     String base(HttpServletRequest request) {
@@ -25,6 +29,9 @@ class PublicAddress {
         String host = request.getServerName();
         if (host.equals("localhost") || host.equals("127.0.0.1")) {
             host = wifiAddress(host);
+        }
+        if (httpsPort > 0) {
+            return "https://" + host + ":" + httpsPort;
         }
         return request.getScheme() + "://" + host + ":" + request.getServerPort();
     }

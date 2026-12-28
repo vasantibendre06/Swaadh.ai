@@ -41,8 +41,14 @@ class TableSnapshot {
     private final OrderService orderService;
     private final Billing billing;
 
+    private final ai.swaadh.model.TableSessionRepository sessions;
+
+    /** The cart exactly as the kitchen would get it: its version, the total the server works out, and the lines. */
+    record CartSummary(long version, long totalPaise, String text, int lines, String soldOut) {}
+
     TableSnapshot(MenuService menu, DishRepository dishes, CartItemRepository cart, CustomerOrderRepository orders,
-            OrderService orderService, Billing billing) {
+            OrderService orderService, Billing billing, ai.swaadh.model.TableSessionRepository sessions) {
+        this.sessions = sessions;
         this.menu = menu;
         this.dishes = dishes;
         this.cart = cart;
@@ -161,6 +167,40 @@ class TableSnapshot {
         }
         allowed.addAll(List.of(account.paidPaise(), Math.abs(account.duePaise()), 0L));
         return allowed;
+    }
+
+    @Transactional(readOnly = true)
+    CartSummary cartSummary(Visit visit) {
+        long version = sessions.findById(visit.sessionId()).orElseThrow().cartVersion;
+        List<CartItem> lines = cart.findBySessionIdOrderById(visit.sessionId());
+        Map<Long, Dish> byId = orderService.dishesFor(lines);
+        StringBuilder text = new StringBuilder();
+        for (CartItem line : lines) {
+            Dish dish = byId.get(line.dishId);
+            text.append(line.quantity).append(" × ").append(dish.name).append(extras(line.preferences, line.note))
+                    .append(", ").append(rupees(dish.pricePaise * line.quantity)).append('\n');
+        }
+        long total = lines.isEmpty() ? 0 : orderService.cartBill(lines, byId).totalPaise();
+        String soldOut = lines.stream().map(line -> byId.get(line.dishId)).filter(dish -> !dish.available)
+                .map(dish -> dish.name).distinct().collect(Collectors.joining(", "));
+        return new CartSummary(version, total, text.toString(), lines.size(), soldOut);
+    }
+
+    record LineNow(List<Preference> preferences, String note) {}
+
+    LineNow lineNow(Visit visit, long lineId) {
+        CartItem line = cart.findByIdAndSessionId(lineId, visit.sessionId()).orElseThrow();
+        return new LineNow(line.preferences, line.note);
+    }
+
+    /** This table's cart line for a dish, if there is one. */
+    Long cartLineFor(Visit visit, long dishId) {
+        return cart.findBySessionIdOrderById(visit.sessionId()).stream().filter(line -> line.dishId == dishId)
+                .map(line -> line.id).findFirst().orElse(null);
+    }
+
+    long cartLineDishId(Visit visit, long lineId) {
+        return cart.findByIdAndSessionId(lineId, visit.sessionId()).orElseThrow().dishId;
     }
 
     String cartLineName(Visit visit, long lineId) {

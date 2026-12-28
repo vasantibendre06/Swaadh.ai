@@ -73,6 +73,17 @@ public class CartService {
         changed(session);
     }
 
+    /** Changes how a dish in the cart is made: the quick options and the note for the kitchen. */
+    @Transactional
+    public void customise(Visit visit, long lineId, List<Preference> wanted, String noteText) {
+        TableSession session = lockOpen(visit);
+        CartItem line = line(session, lineId);
+        Dish dish = dishes.findById(line.dishId).orElseThrow();
+        line.preferences = checkPreferences(dish, wanted);
+        line.note = checkNote(noteText);
+        changed(session);
+    }
+
     @Transactional
     public void remove(Visit visit, long lineId) {
         TableSession session = lockOpen(visit);

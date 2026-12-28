@@ -130,7 +130,8 @@ function Visit({ state, menu, menuError, connected, reload }: {
         </button>
       </nav>
       <main className={count ? 'with-cart' : ''}>
-        {tab === 'waiter' ? <Waiter base={base} onCartChanged={() => void reload()} />
+        {tab === 'waiter' ? <Waiter base={base} onCartChanged={() => void reload()}
+          onPlaced={() => { void reload(); setToast('Your order has gone to the kitchen') }} />
           : tab === 'orders' ? <Orders orders={state.orders} bill={state.bill} paidPaise={state.paidPaise} duePaise={state.duePaise}
               serverTime={state.serverTime} rating={state.rating}
               onChange={(order, item) => setChanging({ orderId: order.id, itemId: item.id })}
@@ -144,7 +145,7 @@ function Visit({ state, menu, menuError, connected, reload }: {
           : menuError ? <p className="empty error">{menuError}</p> : null}
       </main>
       <p className={toast ? 'toast shown' : 'toast'} role="status">{toast}</p>
-      {count > 0 && (
+      {count > 0 && tab !== 'waiter' && (
         <div className="cart-bar">
           <button className="main" onClick={() => setCartOpen(true)}>
             <span>View cart, {count} {count === 1 ? 'item' : 'items'}</span>

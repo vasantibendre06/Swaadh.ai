@@ -49,8 +49,15 @@ class WebConfig implements WebMvcConfigurer {
             response.setHeader("Content-Security-Policy",
                     "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; frame-ancestors 'none'");
             // Dish photos are public and change address when they change, so phones may keep them.
-            if (request.getRequestURI().startsWith("/api/") && !request.getRequestURI().matches("/api/dishes/\\d+/image")) {
+            String path = request.getRequestURI();
+            if (path.startsWith("/api/") && !path.matches("/api/dishes/\\d+/image")) {
                 response.setHeader("Cache-Control", "no-store");
+            } else if (path.matches("/(?:customer|kitchen|staff)/assets/.+")) {
+                // Built files carry a fingerprint in their name, so a new version always has a new address.
+                response.setHeader("Cache-Control", "public, max-age=31536000, immutable");
+            } else if (!path.startsWith("/api/")) {
+                // Pages must be checked every time, or a phone keeps showing an old version of the app.
+                response.setHeader("Cache-Control", "no-cache");
             }
             chain.doFilter(request, response);
         }

@@ -124,3 +124,11 @@ button.link.small { min-height: 36px; font-size: .9375rem; justify-self: start; 
 @media (max-width: 360px) { .signup .two, .pins { grid-template-columns: 1fr; } }
 .signup .actions .back { flex: 0 0 auto; width: auto; min-width: 0; padding: 0 22px; }
 .signup legend { padding: 0; }
+/* Keep the PIN centred when it has a Show button on the right. */
+.pin-screen .with-button input:not(.text) { padding-left: 76px; }
+.pin-screen .who { margin-bottom: 18px; }
+.pin-screen .who h1 { margin: 0; }
+.pin-screen .who .brand { margin: 0 0 2px; color: var(--beet); font-weight: 700; letter-spacing: .02em; }
+.pin-screen .who .sub { margin: 4px 0 0; color: var(--soft); }
+.pin-screen .code-check { min-height: 1.4em; margin: 4px 0 8px; font-size: .9rem; color: var(--leaf, #2e7d32); font-weight: 600; }
+.pin-screen .code-check.bad { color: var(--brick); }

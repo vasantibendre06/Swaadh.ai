@@ -65,53 +65,114 @@ export function micProblem(): string | null {
 const errors: Record<string, string> = {
   'not-allowed': 'The mic is blocked. Allow the microphone for this page in your browser settings.',
   'service-not-allowed': 'The mic is blocked. Allow the microphone for this page in your browser settings.',
-  'no-speech': 'I didn’t hear anything. Tap the mic and speak.',
+  'no-speech': 'I didn’t hear anything. Check the language next to the box, tap Speak and talk.',
   'audio-capture': 'No microphone was found.',
   'network': 'Listening needs an internet connection. Please type instead.',
   'language-not-supported': 'This phone can’t listen in that language yet. Please type instead.',
 }
 
+/** Android's Chrome repeats earlier words in continuous mode, so there each sentence is its own short session. */
+const SHORT_SESSIONS = /Android/i.test(navigator.userAgent)
+
 /**
  * Turns speech into text using the browser's own speech recognition, which is free. Chrome sends the sound to
  * Google to do this, and Safari to Apple; the restaurant's system never receives the recording.
+ *
+ * Listening goes on through pauses until the guest taps Stop: whenever the browser ends a session by itself (after
+ * a pause, a silence or a time limit), a new one starts and the words are added to what was already heard.
+ * onText gets everything heard so far; final is true once, when the guest has tapped Stop.
  */
 export function useDictation(language: string, onText: (text: string, final: boolean) => void) {
   const [listening, setListening] = useState(false)
   const [error, setError] = useState('')
   const current = useRef<Recognition>(null)
+  const wanted = useRef(false)
+  const heard = useRef('')
   const latest = useRef(onText)
   latest.current = onText
-  useEffect(() => () => current.current?.abort(), [])
+  useEffect(() => () => { wanted.current = false; current.current?.abort() }, [])
+
+  const join = (...parts: string[]) => parts.map((p) => p.trim()).filter(Boolean).join(' ')
+
+  function finish() {
+    current.current = null
+    setListening(false)
+    const text = heard.current
+    heard.current = ''
+    if (text) latest.current(text, true)
+    else setError(errors['no-speech'])
+  }
+
+  function session() {
+    const r = new SpeechRecognitionClass!()
+    let done = ''
+    r.lang = language
+    r.interimResults = true
+    r.continuous = !SHORT_SESSIONS
+    r.maxAlternatives = 1
+    r.onresult = (e) => {
+      let finals = ''
+      let interim = ''
+      for (let i = 0; i < e.results.length; i++) {
+        if (e.results[i].isFinal) finals = join(finals, e.results[i][0].transcript)
+        else interim = join(interim, e.results[i][0].transcript)
+      }
+      // Keep the words not yet marked final too: the session may end before the browser confirms them.
+      done = join(finals, interim)
+      latest.current(join(heard.current, finals, interim), false)
+    }
+    r.onerror = (e) => {
+      // A pause or silence is normal while someone thinks; only real problems stop listening.
+      if (e.error === 'no-speech' || e.error === 'aborted') return
+      wanted.current = false
+      setError(errors[e.error] ?? 'Listening stopped. Please try again, or type.')
+    }
+    r.onend = () => {
+      if (current.current !== r) return
+      heard.current = join(heard.current, done)
+      if (wanted.current) {
+        try { r.start(); done = ''; return } catch { /* start a fresh one below */ }
+        session()
+        return
+      }
+      finish()
+    }
+    current.current = r
+    try { r.start() } catch { wanted.current = false; finish() }
+  }
 
   function start() {
     const problem = micProblem()
     if (problem) { setError(problem); return }
+    wanted.current = false
     current.current?.abort()
-    const r = new SpeechRecognitionClass!()
-    r.lang = language
-    r.interimResults = true
-    r.continuous = false
-    r.maxAlternatives = 1
-    r.onresult = (e) => {
-      let text = ''
-      let final = false
-      for (let i = 0; i < e.results.length; i++) {
-        text += e.results[i][0].transcript
-        final = e.results[i].isFinal
-      }
-      latest.current(text.trim(), final)
-    }
-    r.onerror = (e) => { if (e.error !== 'aborted') setError(errors[e.error] ?? 'Listening stopped. Please try again, or type.') }
-    r.onend = () => setListening(false)
-    current.current = r
+    heard.current = ''
+    wanted.current = true
     setError('')
     setListening(true)
-    try { r.start() } catch { setListening(false) }
+    session()
   }
 
-  function stop() { current.current?.stop() }
+  /** The guest tapped Stop: take the last words and hand over everything heard. */
+  function stop() {
+    wanted.current = false
+    const r = current.current
+    r?.stop()
+    // If the speech service doesn't answer soon, finish with what was heard so the guest isn't stuck.
+    window.setTimeout(() => { if (r && current.current === r) { r.abort(); finish() } }, 1500)
+  }
 
-  return { listening, error, start, stop, supported: micProblem() == null }
+  /** Stops at once and drops what was heard, for example when the guest starts typing instead. */
+  function cancel() {
+    wanted.current = false
+    const r = current.current
+    current.current = null
+    heard.current = ''
+    r?.abort()
+    setListening(false)
+  }
+
+  return { listening, error, start, stop, cancel, supported: micProblem() == null }
 }
 
 /** Reads a reply aloud in the chosen language, if the phone has a voice for it. */

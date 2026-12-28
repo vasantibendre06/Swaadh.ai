@@ -185,3 +185,17 @@ fieldset.choices legend { font-weight: 600; margin-bottom: 8px; }
 .hero-figure { margin: 0 0 12px; }
 .hero-figure .hero { margin-bottom: 4px; }
 .credit { color: var(--soft); font-size: .75rem; line-height: 1.35; }
+.confirm-card { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 8px 12px; margin-top: 10px; padding: 12px; border: 1px solid var(--line); border-radius: 12px; background: #fff; }
+.confirm-card .hint { grid-column: 1 / -1; font-size: .875rem; }
+.confirm-card .main { min-width: 128px; }
+.confirm-card .confirm-title, .confirm-card ul { grid-column: 1 / -1; }
+.confirm-card ul { margin: 0; padding: 0 0 8px; list-style: none; border-bottom: 1px solid var(--line); }
+.confirm-card li { padding: 3px 0; }
+
+.composer { flex-wrap: wrap; }
+.composer input { flex: 1; min-width: 0; }
+.composer .main { flex: none; min-width: 108px; min-height: 48px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+.speak.listening { background: var(--brick); border-color: var(--brick); animation: listen 1.2s ease-in-out infinite; }
+.speak.unavailable { opacity: .75; }
+.listening-note { flex-basis: 100%; margin: 0; color: var(--brick); font-weight: 600; }
+@media (prefers-reduced-motion: reduce) { .speak.listening { animation: none; } }

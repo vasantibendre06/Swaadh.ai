@@ -142,7 +142,7 @@ class WaiterTest extends AppTest {
         ask("hi");
         String instructions = model.lastSeen.get(0).content();
         assertThat(instructions).contains("table 1", "Butter Chicken, ₹420", "cashew (tree nut)", "Kesar Pista Kulfi",
-                "SOLD OUT", "CANNOT send an order", "THIS TABLE NOW", "CART");
+                "SOLD OUT", "read_back_order", "in their NEXT message", "THIS TABLE NOW", "CART");
     }
 
     @Test
@@ -190,7 +190,8 @@ class WaiterTest extends AppTest {
     @Test
     void claimingToHavePlacedTheOrderIsCorrected() {
         says("I've placed your order with the kitchen!");
-        assertThat(ask("ok send it").body().get("reply").asString()).contains("I can't send orders to the kitchen");
+        assertThat(ask("ok send it").body().get("reply").asString()).contains("hasn't gone to the kitchen yet");
+        assertThat(count("customer_order")).isZero();
     }
 
     @Test
@@ -227,5 +228,155 @@ class WaiterTest extends AppTest {
     void longOrEmptyMessagesAreRefused() {
         assertThat(ask("").status()).isEqualTo(400);
         assertThat(ask("x".repeat(501)).status()).isEqualTo(400);
+    }
+
+    long cartLine() {
+        return guest.state().get("cart").get("lines").get(0).get("id").asLong();
+    }
+
+    /** Asks how the guest wants it, reads the order back, and sends it only after a yes in a later message. */
+    @Test
+    void theWaiterTakesTheOrderAndSendsItOnlyAfterTheGuestSaysYes() {
+        calls("add_to_cart", "{\"dish_id\": %d, \"quantity\": 1}".formatted(dish("Butter Chicken")));
+        says("Lovely choice. Would you like it less spicy? Anything else for the chef?");
+        Reply first = ask("one butter chicken please");
+        assertThat(lastToolResult()).contains("ask about");
+        assertThat(first.body().get("confirm").isNull()).isTrue();
+
+        calls("update_cart_item", "{\"cart_line_id\": %d, \"preferences\": [\"LESS_SPICY\"], \"note\": \"extra gravy\"}".formatted(cartLine()));
+        says("Done, less spicy with extra gravy.");
+        assertThat(ask("less spicy and extra gravy").body().get("actions").get(0).asString())
+                .isEqualTo("Updated Butter Chicken in the cart: Less spicy, extra gravy");
+
+        calls("read_back_order", "{}");
+        calls("send_order", "{}");
+        says("One Butter Chicken, less spicy, extra gravy. Shall I send this to the kitchen?");
+        Reply readBack = ask("that's all");
+        assertThat(lastToolResult()).contains("Wait for the guest to say yes");
+        assertThat(count("customer_order")).isZero();
+        assertThat(readBack.body().get("confirm").get("totalPaise").asLong())
+                .isEqualTo(guest.state().get("cart").get("bill").get("totalPaise").asLong());
+
+        calls("send_order", "{}");
+        says("It's with the kitchen now.");
+        Reply yes = ask("yes please");
+        assertThat(yes.body().get("actions").get(0).asString()).startsWith("Sent your order to the kitchen");
+        assertThat(yes.body().get("confirm").isNull()).isTrue();
+        assertThat(count("customer_order")).isEqualTo(1);
+        JsonNode item = guest.state().get("orders").get(0).get("items").get(0);
+        assertThat(item.get("preferences").get(0).asString()).isEqualTo("LESS_SPICY");
+        assertThat(item.get("note").asString()).isEqualTo("extra gravy");
+        assertThat(guest.state().get("cart").get("lines").size()).isZero();
+    }
+
+    @Test
+    void theWaiterCannotSendWithoutReadingBackOrWhenTheGuestHoldsBack() {
+        guest.add("Garlic Naan", 2);
+        calls("send_order", "{}");
+        says("Please check your order first.");
+        ask("send it");
+        assertThat(lastToolResult()).contains("Not sent");
+
+        calls("read_back_order", "{}");
+        says("Two Garlic Naan. Shall I send it?");
+        ask("that's it");
+        calls("send_order", "{}");
+        says("No problem, take your time.");
+        ask("no wait, not yet");
+        assertThat(lastToolResult()).contains("hasn't said yes");
+        calls("send_order", "{}");
+        says("Okay.");
+        ask("रुको अभी नहीं");
+        assertThat(lastToolResult()).contains("hasn't said yes");
+        assertThat(count("customer_order")).isZero();
+    }
+
+    @Test
+    void aCartChangedAfterTheReadBackIsNotSent() {
+        guest.add("Garlic Naan", 2);
+        calls("read_back_order", "{}");
+        says("Two Garlic Naan. Shall I send it?");
+        ask("done");
+        new GuestPhone(1).join().add("Mango Lassi", 1);
+        calls("send_order", "{}");
+        says("Let me check again.");
+        ask("yes");
+        assertThat(lastToolResult()).contains("The cart changed");
+        assertThat(count("customer_order")).isZero();
+    }
+
+    @Test
+    void sayingHowADishIsMadeChangesItInsteadOfAddingAnother() {
+        calls("add_to_cart", "{\"dish_id\": %d, \"quantity\": 1}".formatted(dish("Butter Chicken")));
+        says("Added.");
+        ask("butter chicken");
+        calls("add_to_cart", "{\"dish_id\": %d, \"quantity\": 1, \"preferences\": [\"LESS_SPICY\"], \"note\": \"Please make it less spicy as requested. Extra gravy.\"}".formatted(dish("Butter Chicken")));
+        calls("update_cart_item", "{\"cart_line_id\": %d, \"preferences\": [\"LESS_SPICY\"], \"note\": \"Please make it less spicy as requested. Extra gravy.\"}".formatted(cartLine()));
+        says("**Done**, less spicy with extra gravy.");
+        Reply reply = ask("less spicy, extra gravy");
+        JsonNode lines = guest.state().get("cart").get("lines");
+        assertThat(lines.size()).isEqualTo(1);
+        assertThat(lines.get(0).get("quantity").asInt()).isEqualTo(1);
+        assertThat(lines.get(0).get("note").asString()).isEqualTo("Extra gravy");
+        assertThat(reply.body().get("reply").asString()).isEqualTo("Done, less spicy with extra gravy.");
+
+        calls("add_to_cart", "{\"dish_id\": %d, \"quantity\": 1, \"another_one\": true}".formatted(dish("Butter Chicken")));
+        says("Added another one, made the usual way.");
+        ask("and one more butter chicken, normal");
+        assertThat(guest.state().get("cart").get("lines").size()).isEqualTo(2);
+    }
+
+    @Test
+    void oneDishsWishesAreNotCopiedOntoAnother() {
+        calls("add_to_cart", "{\"dish_id\": %d, \"quantity\": 2, \"preferences\": [\"LESS_SPICY\"], \"note\": \"less spicy, extra gravy\"}".formatted(dish("Garlic Naan")));
+        says("Added two garlic naan.");
+        ask("and two garlic naan");
+        JsonNode line = guest.state().get("cart").get("lines").get(0);
+        assertThat(line.get("preferences").size()).isZero();
+        assertThat(line.get("note").asString()).isEmpty();
+
+        calls("add_to_cart", "{\"dish_id\": %d, \"quantity\": 1, \"note\": \"extra butter on top\"}".formatted(dish("Tandoori Roti")));
+        says("Added.");
+        ask("one tandoori roti with butter on top");
+        assertThat(guest.state().get("cart").get("lines").get(1).get("note").asString()).isEqualTo("extra butter on top");
+    }
+
+    @Test
+    void optionsTheGuestDidntAskForInHindiAreLeftOff() {
+        calls("add_to_cart", "{\"dish_id\": %d, \"quantity\": 1, \"preferences\": [\"NO_ICE\"]}".formatted(dish("Mango Lassi")));
+        calls("add_to_cart", "{\"dish_id\": %d, \"quantity\": 1, \"preferences\": [\"LESS_SPICY\"]}".formatted(dish("Paneer Tikka")));
+        says("ठीक है।");
+        ask("एक मैंगो लस्सी और एक पनीर टिक्का कम तीखा");
+        JsonNode lines = guest.state().get("cart").get("lines");
+        assertThat(lines.get(0).get("preferences").size()).as("no ice was never asked for").isZero();
+        assertThat(lines.get(1).get("preferences").get(0).asString()).isEqualTo("LESS_SPICY");
+    }
+
+    @Test
+    void aReadBackInTheWaitersOwnWordsWithTheRightTotalCanBeConfirmed() {
+        guest.add("Garlic Naan", 2);
+        long total = guest.state().get("cart").get("bill").get("totalPaise").asLong();
+        says("Two Garlic Naan, total ₹%d. Shall I send it?".formatted(total / 100));
+        Reply readBack = ask("that's all");
+        assertThat(readBack.body().get("confirm").get("lines").get(0).asString()).startsWith("2 × Garlic Naan");
+        calls("send_order", "{}");
+        says("Sent.");
+        ask("yes");
+        assertThat(count("customer_order")).isEqualTo(1);
+    }
+
+    @Test
+    void sendingWithoutAReadBackReadsItBackSoTheNextYesWorks() {
+        guest.add("Garlic Naan", 2);
+        calls("send_order", "{}");
+        says("Two Garlic Naan. Shall I send it?");
+        Reply first = ask("send it");
+        assertThat(lastToolResult()).contains("Not sent", "Garlic Naan");
+        assertThat(count("customer_order")).isZero();
+        assertThat(first.body().get("confirm").isNull()).isFalse();
+        calls("send_order", "{}");
+        says("Sent.");
+        ask("yes");
+        assertThat(count("customer_order")).isEqualTo(1);
     }
 }

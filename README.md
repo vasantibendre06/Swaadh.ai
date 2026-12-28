@@ -58,10 +58,12 @@ Set `OLLAMA_CONTEXT_LENGTH=8192`. The menu and the table's orders take about 3,0
 
 If Ollama is off or the model is missing, the guest app says so. Menu, cart, ordering and Ask staff keep working.
 
-The waiter can read the menu and this table's orders, change the cart, call staff and ask the kitchen for changes. It can't place an order, set a price or give money back. Rules in the code also back it up:
+The waiter takes the order like a person would: it helps the guest choose, adds dishes, asks how they'd like each one (less spicy, no onion, a note for the chef), suggests one side or drink, reads the whole order back with the total, and sends it to the kitchen once the guest says yes. It can also change dishes already ordered (within the kitchen's rules), call staff, and pass on returns and complaints. It can't set a price or give money back. Rules in the code also back it up:
+- An order is sent only after the cart was read back to the guest in an earlier reply, the guest's next message doesn't hold back ("no", "wait", "नहीं"...), and the cart and total haven't changed since. The read-back also appears as a card listing the order exactly as the server has it, with its own Place order button.
+- Options and notes are kept only when the guest's own words ask for them (checked for English, Hinglish, Hindi, Marathi and Gujarati), so one dish's wishes aren't copied onto another, and saying how a dish should be made changes it instead of adding a second one.
 - Any message about allergies calls a member of staff, whatever the model replies. If the guest names a dish, the answer comes straight from the recorded ingredients and allergens, not from the model.
 - A reply with a price that isn't on the menu or the bill is rewritten, or replaced.
-- A reply claiming the order was sent gets a correction.
+- A reply claiming the order was sent, when it wasn't, gets a correction.
 
 To use a hosted model later, set `AI_PROVIDER=openai`, `AI_BASE_URL`, `AI_MODEL` and `AI_API_KEY`. That works for any service with an OpenAI-style API. Nothing in the ordering code changes.
 
@@ -133,7 +135,7 @@ Sales are money as recorded: payments minus refunds, by the day they were taken.
 mvn -f backend/pom.xml test
 ```
 
-80 tests cover restaurant accounts and keeping restaurants apart, reading printed menus, ordering, double taps on Place order, access between tables, PINs, bill totals, kitchen timing, serving and payment, returns, complaints, ratings, the owner's figures and the AI waiter's rules (with a scripted model). They use a throwaway in-memory database. To run them on PostgreSQL instead, using Docker:
+89 tests cover restaurant accounts and keeping restaurants apart, reading printed menus, ordering, double taps on Place order, access between tables, PINs, bill totals, kitchen timing, serving and payment, returns, complaints, ratings, the owner's figures and the AI waiter's rules (with a scripted model). They use a throwaway in-memory database. To run them on PostgreSQL instead, using Docker:
 
 ```bash
 docker run --rm -d --name swaadh-test-pg -e POSTGRES_HOST_AUTH_METHOD=trust -e POSTGRES_DB=swaadh -p 127.0.0.1:55432:5432 postgres:17

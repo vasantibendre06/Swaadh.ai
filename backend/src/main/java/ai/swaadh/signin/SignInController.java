@@ -35,10 +35,19 @@ class SignInController {
     }
 
     @GetMapping("/api/{app:kitchen|staff}/sign-in")
-    SignedIn who(HttpServletRequest request) {
-        SignInService.Who who = signIns.who(Cookies.read(request, SignInCheck.COOKIE))
-                .orElseThrow(() -> Problem.signIn("Please sign in."));
-        return signedIn(who.role(), who.restaurantId());
+    org.springframework.http.ResponseEntity<SignedIn> who(HttpServletRequest request, HttpServletResponse response) {
+        boolean oldPage = request.getHeader("X-Swaadh-Page") == null;
+        if (oldPage) {
+            // A copy of the page a browser saved before pages were marked "always check for updates". Clear the
+            // browser's saved copies so the next load is the current version.
+            response.setHeader("Clear-Site-Data", "\"cache\"");
+        }
+        return signIns.who(Cookies.read(request, SignInCheck.COOKIE))
+                .map(who -> org.springframework.http.ResponseEntity.ok(signedIn(who.role(), who.restaurantId())))
+                // "Not signed in yet" is the normal answer on the sign-in screen, so current pages get no error.
+                // Old pages only understand 401 and would otherwise stay blank.
+                .orElseGet(() -> oldPage ? org.springframework.http.ResponseEntity.status(401).build()
+                        : org.springframework.http.ResponseEntity.noContent().build());
     }
 
     @PostMapping("/api/{app:kitchen|staff}/sign-in")
@@ -74,6 +83,20 @@ class SignInController {
     private SignedIn finish(SignInService.Result result, String path, HttpServletRequest request, HttpServletResponse response) {
         Cookies.write(request, response, SignInCheck.COOKIE, result.token(), path, SignInService.STAYS_SIGNED_IN);
         return signedIn(result.role(), result.restaurantId());
+    }
+
+    /** What the sign-in screen shows for a restaurant code. Name and area are on every guest page already. */
+    record Named(String name, String place) {}
+
+    @GetMapping("/api/sign-in/restaurant")
+    org.springframework.http.ResponseEntity<Named> named(@org.springframework.web.bind.annotation.RequestParam String code) {
+        if (code.length() > 60) {
+            return org.springframework.http.ResponseEntity.notFound().build();
+        }
+        return restaurants.findByCode(SignInService.normalCode(code))
+                .map(r -> org.springframework.http.ResponseEntity.ok(new Named(r.name, java.util.stream.Stream.of(r.area, r.city)
+                        .filter(x -> x != null && !x.isBlank()).collect(java.util.stream.Collectors.joining(", ")))))
+                .orElseGet(() -> org.springframework.http.ResponseEntity.notFound().build());
     }
 
     private SignedIn signedIn(Role role, long restaurantId) {

@@ -31,6 +31,8 @@
       <resource><directory>../customer/dist</directory><targetPath>static/customer</targetPath></resource>
       <resource><directory>../kitchen/dist</directory><targetPath>static/kitchen</targetPath></resource>
       <resource><directory>../staff/dist</directory><targetPath>static/staff</targetPath></resource>
+      <!-- The start page, with a way in for guests, staff, kitchen and owners. -->
+      <resource><directory>../site</directory><targetPath>static</targetPath></resource>
     </resources>
     <plugins>
       <plugin><groupId>org.springframework.boot</groupId><artifactId>spring-boot-maven-plugin</artifactId></plugin>

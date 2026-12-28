@@ -1,0 +1,14 @@
+# Vercel only needs the web apps. Never upload the database, certificates or settings in data/.
+data
+backend
+web-dist
+node_modules
+**/node_modules
+**/dist
+*.env
+.env*
+*.p12
+*.mv.db
+*.log
+README.md
+run.sh

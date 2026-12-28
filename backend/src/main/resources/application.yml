@@ -2,6 +2,9 @@ server:
   port: ${PORT:8090}
   # Phones on the same Wi-Fi need to reach the app, so it listens on every network address.
   shutdown: immediate
+  # Online the app runs behind Vercel and Render, which pass on the guest's real address and "https" in
+  # X-Forwarded-* headers; set FORWARD_HEADERS=framework there. On a Wi-Fi network nobody may fake them, so: none.
+  forward-headers-strategy: ${FORWARD_HEADERS:none}
 
 spring:
   application.name: swaadh

@@ -52,9 +52,13 @@ class SampleDataLoader implements ApplicationRunner {
     private final DiningTableRepository tables;
     private final CategoryRepository categories;
     private final DishRepository dishes;
+    /** Running on the internet behind a proxy, rather than on a Wi-Fi network. */
+    private final boolean online;
 
     SampleDataLoader(AppSettings settings, JsonMapper json, RestaurantRepository restaurants, OwnerAccountRepository accounts,
-            DiningTableRepository tables, CategoryRepository categories, DishRepository dishes) {
+            DiningTableRepository tables, CategoryRepository categories, DishRepository dishes,
+            @org.springframework.beans.factory.annotation.Value("${server.forward-headers-strategy:none}") String forwardHeaders) {
+        this.online = "framework".equalsIgnoreCase(forwardHeaders) || "native".equalsIgnoreCase(forwardHeaders);
         this.settings = settings;
         this.json = json;
         this.restaurants = restaurants;
@@ -72,6 +76,11 @@ class SampleDataLoader implements ApplicationRunner {
             data = json.readValue(file, SampleData.class);
         }
         boolean development = settings.pins().equals(DEVELOPMENT);
+        if (development && online) {
+            // 1111 and 2222 are written in the public code; online they would let anyone into the demo restaurant.
+            throw new IllegalStateException("Online (FORWARD_HEADERS=framework) the demo restaurant needs its own PINs: "
+                    + "set KITCHEN_PIN and STAFF_PIN to something other than the development PINs.");
+        }
         if (restaurants.count() == 0) {
             Restaurant restaurant = new Restaurant();
             restaurant.code = data.restaurant().code();

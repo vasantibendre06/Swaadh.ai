@@ -1,0 +1,13 @@
+data
+node_modules
+**/node_modules
+**/dist
+web-dist
+backend/target
+backend/target.nosync
+backend/target*
+.git
+.vercel
+*.env
+*.p12
+*.mv.db

@@ -1,0 +1,42 @@
+# Render "Blueprint" for the Swaadh backend on the free plan. Values marked sync: false are secrets or
+# addresses you type into Render's dashboard yourself; they are never stored in this repository.
+services:
+  - type: web
+    name: swaadh-api
+    runtime: docker
+    plan: free
+    region: singapore
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /api/health
+    envVars:
+      # Vercel and Render pass on the guest's address and "https"
+      - key: FORWARD_HEADERS
+        value: framework
+      - key: TIME_ZONE
+        value: Asia/Kolkata
+      # Neon PostgreSQL, e.g. jdbc:postgresql://ep-xxxx.ap-southeast-1.aws.neon.tech/neondb?sslmode=require
+      - key: DATABASE_URL
+        sync: false
+      - key: DATABASE_USER
+        sync: false
+      - key: DATABASE_PASSWORD
+        sync: false
+      # The Vercel address, printed in table QR codes, e.g. https://swaadh.vercel.app
+      - key: PUBLIC_URL
+        sync: false
+      # PINs for the demo restaurant made on first start. Choose your own; never 1111 / 2222 online.
+      - key: KITCHEN_PIN
+        sync: false
+      - key: STAFF_PIN
+        sync: false
+      # The AI waiter, on Groq's free tier (OpenAI-style API)
+      - key: AI_PROVIDER
+        value: openai
+      - key: AI_BASE_URL
+        value: https://api.groq.com/openai/v1
+      - key: AI_MODEL
+        value: openai/gpt-oss-120b
+      - key: AI_TIMEOUT_SECONDS
+        value: "45"
+      - key: AI_API_KEY
+        sync: false

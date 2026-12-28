@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#7a1444" />
+    <meta name="description" content="Swaadh: an AI waiter for restaurants. Guests order from their table; staff, kitchen and owners run the floor." />
+    <link rel="icon" href="data:," />
+    <title>Swaadh: AI waiter for restaurants</title>
+    <style>
+      :root { --ink: #26142b; --soft: #665a6b; --line: #dfdce2; --paper: #f6f3f1; --beet: #7a1444; --beet-dark: #5c0c32; --leaf: #17693a; --radius: 14px; }
+      * { box-sizing: border-box; }
+      body { margin: 0; min-height: 100vh; font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", sans-serif; color: var(--ink); background: var(--paper); line-height: 1.5; }
+      main { max-width: 880px; margin: 0 auto; padding: max(32px, env(safe-area-inset-top)) 20px 40px; }
+      .brand { color: var(--beet); font-weight: 800; font-size: clamp(2.2rem, 6vw, 3.2rem); letter-spacing: -.02em; margin: 0; }
+      .lead { font-size: 1.15rem; margin: 6px 0 4px; }
+      .sub { color: var(--soft); margin: 0 0 28px; }
+      .roles { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 14px; }
+      .role { display: flex; flex-direction: column; gap: 6px; padding: 18px; border: 1px solid var(--line); border-radius: var(--radius); background: #fff; color: inherit; text-decoration: none; min-height: 150px; transition: border-color .15s, transform .15s; }
+      a.role:hover, a.role:focus-visible { border-color: var(--beet); transform: translateY(-2px); }
+      a.role:focus-visible { outline: 3px solid #f5b800; outline-offset: 2px; }
+      .role .icon { font-size: 1.9rem; }
+      .role strong { font-size: 1.15rem; }
+      .role span { color: var(--soft); font-size: .95rem; }
+      .role .go { margin-top: auto; color: var(--beet); font-weight: 700; }
+      .guest { background: #fff8ef; border-color: #f0d9b5; }
+      .new { margin: 26px 0 0; padding: 16px 18px; border-radius: var(--radius); background: #fff; border: 1px dashed var(--line); }
+      .new a { color: var(--beet); font-weight: 700; }
+      .status { margin: 22px 0 0; color: var(--soft); font-size: .9rem; min-height: 1.5em; }
+      .status.ok { color: var(--leaf); }
+      @media (prefers-reduced-motion: reduce) { .role { transition: none; } a.role:hover { transform: none; } }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1 class="brand">Swaadh</h1>
+      <p class="lead">An AI waiter for restaurants.</p>
+      <p class="sub">Guests order from their table in their own language. Staff, kitchen and owners see everything live.</p>
+
+      <div class="roles">
+        <div class="role guest" role="group" aria-labelledby="guest-title">
+          <span class="icon" aria-hidden="true">🍽️</span>
+          <strong id="guest-title">I'm a guest</strong>
+          <span>Scan the QR code on your table with your phone's camera. Your table's menu and AI waiter open, no sign-in needed.</span>
+        </div>
+        <a class="role" href="/staff">
+          <span class="icon" aria-hidden="true">🧑‍🍳</span>
+          <strong>Staff</strong>
+          <span>Open tables, answer guests, serve and take payments.</span>
+          <span class="go">Staff sign-in →</span>
+        </a>
+        <a class="role" href="/kitchen">
+          <span class="icon" aria-hidden="true">🔥</span>
+          <strong>Kitchen</strong>
+          <span>See new orders, start cooking, mark dishes ready.</span>
+          <span class="go">Kitchen sign-in →</span>
+        </a>
+        <a class="role" href="/owner">
+          <span class="icon" aria-hidden="true">📊</span>
+          <strong>Owner</strong>
+          <span>Sales, what guests say, menu, tables, QR codes and settings.</span>
+          <span class="go">Owner sign-in →</span>
+        </a>
+      </div>
+
+      <p class="new">New to Swaadh? <a href="/owner">Create an account for your restaurant</a>: tap “Create an account” on the owner sign-in.</p>
+      <p class="status" id="status" role="status"></p>
+    </main>
+    <script src="/wake.js"></script>
+  </body>
+</html>

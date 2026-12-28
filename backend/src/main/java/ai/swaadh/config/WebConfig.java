@@ -31,7 +31,7 @@ class WebConfig implements WebMvcConfigurer {
         pages.addViewController("/staff").setViewName("forward:/staff/index.html");
         // The owner uses the same app as staff, at their own address.
         pages.addViewController("/owner").setViewName("forward:/staff/index.html");
-        pages.addRedirectViewController("/", "/staff");
+        pages.addViewController("/").setViewName("forward:/index.html");
     }
 
     @Override

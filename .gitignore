@@ -14,3 +14,4 @@ target [0-9]*/
 # What Vercel publishes
 web-dist/
 .vercel
+.env*

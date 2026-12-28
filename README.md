@@ -4,6 +4,17 @@ An AI waiter for restaurants. Guests scan the QR code on their table and order f
 
 All six steps are built: ordering, the kitchen screen, the staff app, the AI waiter, returns, complaints and ratings, and the owner's sales figures.
 
+## Try the live demo
+
+Swaadh runs online at **https://swaadh.vercel.app**, with a demo cafe, Matcha Meadow.
+
+<img src="docs/matcha-meadow-qr.png" alt="QR code for table 1 at Matcha Meadow, which opens the guest app" width="320">
+
+- **As a guest:** scan the QR code, or open [table 1's guest link](https://swaadh.vercel.app/t/5IMai-mZrooI1WVezc-iTf3YjUtBG3X8). Browse the menu, ask the AI waiter, place an order.
+- **As staff or kitchen:** open https://swaadh.vercel.app, choose Staff or Kitchen, and use restaurant code `matcha-meadow`, staff PIN `1000`, kitchen PIN `2000`.
+
+Try it with two devices: order as a guest on your phone and watch it arrive on the kitchen screen. The demo runs on free servers, so the first visit after a quiet spell can take about a minute. If the guest page says the table isn't open, sign in as staff and open table 1.
+
 ## Run it
 
 You need Java 17 or later, Maven, and Node 22.12 or later. The whole server is Java. Node is used only while building, to turn the React screens into files a browser can read. Once built, `java -jar backend/target/swaadh.jar` runs everything without Node.

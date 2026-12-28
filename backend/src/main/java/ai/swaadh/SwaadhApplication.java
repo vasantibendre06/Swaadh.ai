@@ -13,6 +13,12 @@ public class SwaadhApplication {
         // Accept a database address copied straight from Neon or Render (postgresql://user:password@host/db).
         ai.swaadh.config.DatabaseAddress.settings(System.getenv("DATABASE_URL"))
                 .ifPresent(settings -> settings.forEach(System::setProperty));
-        SpringApplication.run(SwaadhApplication.class, args);
+        try {
+            SpringApplication.run(SwaadhApplication.class, args);
+        } catch (RuntimeException failed) {
+            // Spring's report is long and its first lines are only knock-on effects. End with the real reason.
+            System.err.println(StartFailure.explain(failed));
+            throw failed;
+        }
     }
 }

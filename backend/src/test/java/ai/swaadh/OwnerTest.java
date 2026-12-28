@@ -101,6 +101,36 @@ class OwnerTest extends AppTest {
     }
 
     @Test
+    void theSummaryAndWhatGuestsSayAboutDishes() {
+        aDayOfTrade();
+        JsonNode report = report();
+        JsonNode summary = report.get("summary");
+        assertThat(summary.get("bestSeller").get("name").asString()).isEqualTo("Garlic Naan");
+        assertThat(summary.get("bestSeller").get("quantity").asInt()).isEqualTo(3);
+        long most = 0;
+        String earner = "";
+        for (JsonNode dish : report.get("topDishes")) {
+            if (dish.get("revenuePaise").asLong() > most) {
+                most = dish.get("revenuePaise").asLong();
+                earner = dish.get("name").asString();
+            }
+        }
+        assertThat(summary.get("topEarner").get("name").asString()).isEqualTo(earner);
+        assertThat(summary.get("notSold").toString()).doesNotContain("Garlic Naan").doesNotContain("Butter Chicken");
+        assertThat(summary.get("notSold").size()).isPositive();
+        assertThat(summary.get("bestDay").get("netPaise").asLong()).isEqualTo(60900);
+
+        java.util.Map<String, JsonNode> talk = new java.util.HashMap<>();
+        report.get("dishTalk").forEach(d -> talk.put(d.get("dish").asString(), d));
+        assertThat(talk.get("Garlic Naan").get("praised").asInt()).as("\"Great naan\" in a rating").isEqualTo(1);
+        assertThat(talk.get("Garlic Naan").get("complaints").asInt()).as("sent back to be remade").isEqualTo(1);
+        assertThat(talk.get("Butter Chicken").get("complaints").asInt()).as("returned").isEqualTo(1);
+        assertThat(talk.get("Butter Chicken").get("quotes").get(0).get("source").asString()).isEqualTo("RETURN");
+        assertThat(summary.get("mostPraised").asString()).isEqualTo("Garlic Naan");
+        assertThat(summary.get("remarksRead").asInt()).isEqualTo(3);
+    }
+
+    @Test
     void todaysFiguresMatchTheBills() {
         aDayOfTrade();
         JsonNode report = report();

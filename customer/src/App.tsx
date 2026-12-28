@@ -1,3 +1,4 @@
+import { StaffReplyPopup, useStaffReplies } from './StaffReply'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { api, messageOf, money, useData, useLive } from '@swaadh/shared'
 import { CartSheet, Totals } from './CartSheet'
@@ -89,6 +90,7 @@ function Visit({ state, menu, menuError, connected, reload }: {
   const [helpOpen, setHelpOpen] = useState(false)
   const asking = state.requests.filter((request) => request.status !== 'DONE').length
   const [toast, setToast] = useState('')
+  const staffReply = useStaffReplies(state.requests, state.complaints)
   const dish: Dish | undefined = menu?.flatMap((category) => category.dishes).find((d) => d.id === dishId)
   const changingOrder = state.orders.find((order) => order.id === changing?.orderId)
   const changingItem = changingOrder?.items.find((item) => item.id === changing?.itemId)
@@ -145,6 +147,7 @@ function Visit({ state, menu, menuError, connected, reload }: {
           : menuError ? <p className="empty error">{menuError}</p> : null}
       </main>
       <p className={toast ? 'toast shown' : 'toast'} role="status">{toast}</p>
+      <StaffReplyPopup notice={staffReply.notice} dismiss={staffReply.dismiss} />
       {count > 0 && tab !== 'waiter' && (
         <div className="cart-bar">
           <button className="main" onClick={() => setCartOpen(true)}>

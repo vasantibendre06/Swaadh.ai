@@ -35,7 +35,7 @@ export function PinGate({ app, title, children, owners, signUp }: {
   // A link that names a restaurant (?r=code) always asks for the PIN, even on a device that is already signed in,
   // so knowing or typing an address never skips the sign-in screen.
   const [askAgain, setAskAgain] = useState(() => new URLSearchParams(location.search).has('r'))
-  const [mode, setMode] = useState<Mode>('pin')
+  const [mode, setMode] = useState<Mode>(() => owners && location.pathname.startsWith('/owner') ? 'owner' : 'pin')
   const [code, setCode] = useState(startingCode)
   const [pin, setPin] = useState('')
   const [email, setEmail] = useState('')

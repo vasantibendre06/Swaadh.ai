@@ -42,7 +42,13 @@ public class OwnerService {
      */
     public record Report(String timeZone, Instant generatedAt, int periodDays, Period today, Period week,
             long previousNetPaise, List<Day> days, List<Hour> busiestHours, List<DishSales> topDishes, Returns returns,
-            Ratings ratings, OpenNow openNow) {}
+            Ratings ratings, OpenNow openNow, Summary summary, List<GuestTalk.DishTalk> dishTalk) {}
+    /**
+     * The headline facts for the period. bestSeller sells the most plates, topEarner brings in the most money;
+     * notSold lists dishes on the menu nobody ordered. mostPraised and mostComplained come from what guests said.
+     */
+    public record Summary(DishSales bestSeller, DishSales topEarner, List<String> notSold, Day bestDay,
+            String mostPraised, int praisedTimes, String mostComplained, int complainedTimes, int remarksRead) {}
     public record Hour(int hour, int orders) {}
     /** visits: tables closed in the period. averageBillPaise: what those visits paid, on average. */
     public record Period(long salesPaise, long refundsPaise, long netPaise, Map<Payment.Method, Long> byMethod,
@@ -134,13 +140,54 @@ public class OwnerService {
                 group by i.dish_name order by sum(i.quantity) desc, sum(i.quantity * i.unit_price_paise) desc, i.dish_name""",
                 (rs, i) -> new DishSales(rs.getString(1), rs.getInt(2), rs.getLong(3)), Tenant.id(), from);
 
+        List<GuestTalk.Remark> remarks = remarks(from);
+        List<String> dishNames = db.queryForList("select name from dish where restaurant_id = ? order by sort_order, id",
+                String.class, Tenant.id());
+        List<GuestTalk.DishTalk> talk = GuestTalk.byDish(dishNames, remarks);
+        java.util.Set<String> sold = top.stream().map(DishSales::name).collect(java.util.stream.Collectors.toSet());
+        List<String> notSold = db.queryForList("select name from dish where restaurant_id = ? and available order by sort_order, id",
+                String.class, Tenant.id()).stream().filter(n -> !sold.contains(n)).toList();
+        GuestTalk.DishTalk praised = talk.stream().filter(d -> d.praised() > 0)
+                .max(java.util.Comparator.comparingInt(GuestTalk.DishTalk::praised)).orElse(null);
+        GuestTalk.DishTalk complained = talk.stream().filter(d -> d.complaints() > 0)
+                .max(java.util.Comparator.comparingInt(GuestTalk.DishTalk::complaints)).orElse(null);
+        Summary summary = new Summary(top.isEmpty() ? null : top.get(0),
+                top.stream().max(java.util.Comparator.comparingLong(DishSales::revenuePaise)).orElse(null),
+                notSold, days.stream().filter(d -> d.netPaise() > 0).max(java.util.Comparator.comparingLong(Day::netPaise)).orElse(null),
+                praised == null ? null : praised.dish(), praised == null ? 0 : praised.praised(),
+                complained == null ? null : complained.dish(), complained == null ? 0 : complained.complaints(), remarks.size());
+
         return new Report(zone.getId(), now, DAYS, period(payments.stream().filter(p -> !p.at().isBefore(todayStart))
                         .map(p -> new Object[] {p.kind(), p.method(), p.paise()}).toList(),
                         visits.stream().filter(v -> !v.closedAt().isBefore(todayStart)).map(Visit::paidPaise).toList()),
                 period(payments.stream().map(p -> new Object[] {p.kind(), p.method(), p.paise()}).toList(),
                         visits.stream().map(Visit::paidPaise).toList()),
                 previousNet, days, hours, top.subList(0, Math.min(TOP, top.size())), returns(from), ratings(from),
-                openNow());
+                openNow(), summary, talk.subList(0, Math.min(10, talk.size())));
+    }
+
+    /** Everything guests wrote or said in the period, for working out what they think of each dish. */
+    private List<GuestTalk.Remark> remarks(Timestamp from) {
+        List<GuestTalk.Remark> all = new ArrayList<>();
+        all.addAll(db.query("select x.created_at, t.table_number, x.comment, x.stars from rating x" + MINE
+                + "where x.created_at >= ? and x.comment <> '' order by x.created_at desc", (rs, i) -> new GuestTalk.Remark(
+                rs.getTimestamp(1).toInstant(), rs.getInt(2), GuestTalk.Source.RATING, rs.getString(3), rs.getInt(4), null),
+                Tenant.id(), from));
+        all.addAll(db.query("select x.created_at, t.table_number, x.text from complaint x" + MINE
+                + "where x.created_at >= ? order by x.created_at desc", (rs, i) -> new GuestTalk.Remark(
+                rs.getTimestamp(1).toInstant(), rs.getInt(2), GuestTalk.Source.COMPLAINT, rs.getString(3), null, null),
+                Tenant.id(), from));
+        all.addAll(db.query("select x.created_at, t.table_number, x.reason, i.dish_name from return_request x"
+                + " join order_item i on i.id = x.order_item_id" + MINE
+                + "where x.created_at >= ? and x.status <> 'DECLINED' order by x.created_at desc", (rs, i) -> new GuestTalk.Remark(
+                rs.getTimestamp(1).toInstant(), rs.getInt(2), GuestTalk.Source.RETURN, rs.getString(3), null, rs.getString(4)),
+                Tenant.id(), from));
+        all.addAll(db.query("select x.created_at, t.table_number, x.content from chat_entry x" + MINE
+                + "where x.created_at >= ? and x.role = 'GUEST' order by x.created_at desc", (rs, i) -> new GuestTalk.Remark(
+                rs.getTimestamp(1).toInstant(), rs.getInt(2), GuestTalk.Source.WAITER_CHAT, rs.getString(3), null, null),
+                Tenant.id(), from));
+        all.sort(java.util.Comparator.comparing(GuestTalk.Remark::at).reversed());
+        return all;
     }
 
     private static Period period(List<Object[]> payments, List<Long> visitTotals) {

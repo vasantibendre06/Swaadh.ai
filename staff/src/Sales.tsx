@@ -12,7 +12,17 @@ type Report = {
     recent: { at: string; table: number; dish: string; quantity: number; kind: 'RETURN' | 'REMAKE' | 'EXCHANGE'; reason: string }[] }
   ratings: { count: number; average: number | null; byStars: number[]; recent: { at: string; table: number; stars: number; comment: string }[] }
   openNow: { tables: number; unpaidPaise: number }
+  summary: {
+    bestSeller: DishSales | null; topEarner: DishSales | null; notSold: string[]; bestDay: { date: string; netPaise: number } | null
+    mostPraised: string | null; praisedTimes: number; mostComplained: string | null; complainedTimes: number; remarksRead: number
+  }
+  dishTalk: { dish: string; praised: number; complaints: number; quotes: Quote[] }[]
 }
+type DishSales = { name: string; quantity: number; revenuePaise: number }
+type Source = 'RATING' | 'COMPLAINT' | 'RETURN' | 'WAITER_CHAT'
+type Quote = { at: string; table: number; source: Source; text: string; praise: boolean }
+
+const sourceText: Record<Source, string> = { RATING: 'rating', COMPLAINT: 'complaint', RETURN: 'return', WAITER_CHAT: 'said to the AI waiter' }
 
 const kindText = { RETURN: 'Returned', REMAKE: 'Remade', EXCHANGE: 'Exchanged' }
 const dayName = (iso: string) => new Date(iso + 'T12:00:00').toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short' })
@@ -46,6 +56,8 @@ export function Sales({ version }: { version: number }) {
           <button key={n} role="radio" aria-checked={days === n} onClick={() => setDays(n)}>Last {n} days</button>
         ))}
       </div>
+
+      <Summary r={r} span={span} change={change} />
 
       <section className="panel">
         <h2>{span[0].toUpperCase() + span.slice(1)}: {money(r.week.netPaise)}</h2>
@@ -95,6 +107,35 @@ export function Sales({ version }: { version: number }) {
       </section>
 
       <section className="panel">
+        <h2>What guests say about dishes, {span}</h2>
+        {r.dishTalk.length === 0 ? (
+          <p className="hint">No guest has praised or complained about a dish by name yet. This fills in from ratings, complaints, returns and what guests tell the AI waiter.</p>
+        ) : (
+          <ul className="talk">
+            {r.dishTalk.map((d) => (
+              <li key={d.dish}>
+                <div className="talk-head">
+                  <strong>{d.dish}</strong>
+                  <span className="badges">
+                    {d.praised > 0 && <span className="badge good">👍 {plural(d.praised, 'praise', 'praises')}</span>}
+                    {d.complaints > 0 && <span className="badge bad">👎 {plural(d.complaints, 'complaint')}</span>}
+                  </span>
+                </div>
+                <ul className="quotes">
+                  {d.quotes.map((q, i) => (
+                    <li key={i} className={q.praise ? 'good' : 'bad'}>
+                      “{q.text}”<span className="hint"> {sourceText[q.source]}, table {q.table}, {when(q.at)}</span>
+                    </li>
+                  ))}
+                </ul>
+              </li>
+            ))}
+          </ul>
+        )}
+        <p className="hint">Found by looking for each dish’s name and words of praise or complaint, in English, Hindi and Marathi. Read the guests’ words to be sure.</p>
+      </section>
+
+      <section className="panel">
         <h2>Returns, {span}</h2>
         <p>{r.returns.returned} returned, {r.returns.remade} remade, {r.returns.exchanged} exchanged. {money(r.returns.offTheBillPaise)} came off bills.</p>
         <ul className="list">
@@ -131,4 +172,40 @@ export function Sales({ version }: { version: number }) {
 
 function Figure({ label, value, detail }: { label: string; value: string; detail: string }) {
   return <div className="figure"><span className="label">{label}</span><strong>{value}</strong><span className="hint">{detail}</span></div>
+}
+
+/** The headline facts for the period, in plain sentences, so the owner sees at a glance how it went. */
+function Summary({ r, span, change }: { r: Report; span: string; change: number | null }) {
+  const s = r.summary
+  const busiest = r.busiestHours.reduce<{ hour: number; orders: number } | null>((a, h) => (!a || h.orders > a.orders ? h : a), null)
+  const rows: { icon: string; label: string; value: string; detail?: string; tone?: 'good' | 'bad' }[] = []
+  if (s.bestSeller) rows.push({ icon: '🏆', label: 'Best seller', value: s.bestSeller.name, detail: `${plural(s.bestSeller.quantity, 'plate')} sold` })
+  if (s.topEarner && s.topEarner.name !== s.bestSeller?.name) rows.push({ icon: '💰', label: 'Brought in the most', value: s.topEarner.name, detail: `${money(s.topEarner.revenuePaise)} before tax` })
+  else if (s.topEarner) rows.push({ icon: '💰', label: 'Brought in the most', value: s.topEarner.name, detail: `also the best seller, ${money(s.topEarner.revenuePaise)} before tax` })
+  if (change != null) rows.push({ icon: change >= 0 ? '📈' : '📉', label: 'Sales', value: `${change >= 0 ? 'Up' : 'Down'} ${Math.abs(change)}%`, detail: `${money(r.week.netPaise)} against ${money(r.previousNetPaise)} the ${r.periodDays} days before`, tone: change >= 0 ? 'good' : 'bad' })
+  if (s.bestDay) rows.push({ icon: '📅', label: 'Best day', value: dayName(s.bestDay.date), detail: money(s.bestDay.netPaise) })
+  if (busiest) rows.push({ icon: '⏰', label: 'Busiest time', value: `${hourName(busiest.hour)}–${hourName((busiest.hour + 1) % 24)}`, detail: plural(busiest.orders, 'order') })
+  if (r.ratings.count > 0) rows.push({ icon: '⭐', label: 'Guests’ rating', value: `${r.ratings.average!.toFixed(1)} out of 5`, detail: `from ${plural(r.ratings.count, 'rating')}` })
+  if (s.mostPraised) rows.push({ icon: '❤️', label: 'Most praised', value: s.mostPraised, detail: `praised ${plural(s.praisedTimes, 'time')}`, tone: 'good' })
+  rows.push(s.mostComplained
+    ? { icon: '⚠️', label: 'Most complaints', value: s.mostComplained, detail: `${plural(s.complainedTimes, 'complaint')}, see what guests said below`, tone: 'bad' }
+    : { icon: '✅', label: 'Complaints about dishes', value: 'None', detail: s.remarksRead ? `from ${plural(s.remarksRead, 'guest remark')} read` : 'no guest remarks yet', tone: 'good' })
+  if (s.notSold.length) rows.push({ icon: '💤', label: 'Not ordered', value: s.notSold.slice(0, 4).join(', ') + (s.notSold.length > 4 ? ` and ${s.notSold.length - 4} more` : ''), detail: 'on the menu, but nobody ordered them' })
+
+  return (
+    <section className="panel summary">
+      <h2>Summary, {span}</h2>
+      {rows.length === 0 || (!s.bestSeller && !r.ratings.count) ? <p className="hint">Nothing sold yet in this period. The summary fills in as guests order and pay.</p> : null}
+      <ul>
+        {rows.map((row) => (
+          <li key={row.label} className={row.tone}>
+            <span className="icon" aria-hidden="true">{row.icon}</span>
+            <span className="label">{row.label}</span>
+            <strong>{row.value}</strong>
+            {row.detail && <span className="hint">{row.detail}</span>}
+          </li>
+        ))}
+      </ul>
+    </section>
+  )
 }

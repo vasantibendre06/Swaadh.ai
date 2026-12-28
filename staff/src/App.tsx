@@ -21,7 +21,12 @@ export function App() {
 type Tab = 'tables' | 'requests' | 'serve' | 'menu' | 'qr' | 'sales' | 'settings'
 
 function Staff({ session }: { session: Session }) {
-  const [tab, setTab] = useState<Tab>('tables')
+  const [tab, setTab] = useState<Tab>(session.role === 'OWNER' ? 'sales' : 'tables')
+  // The owner works at /owner, staff at /staff: the address shows who is signed in.
+  useEffect(() => {
+    const path = session.role === 'OWNER' ? '/owner' : '/staff'
+    if (location.pathname !== path) history.replaceState(null, '', path + location.search + location.hash)
+  }, [session.role])
   const tables = useData(() => api<Table[]>('GET', '/api/staff/tables'))
   const requests = useData(() => api<HelpRequest[]>('GET', '/api/staff/requests'))
   const returns = useData(() => api<ReturnRequest[]>('GET', '/api/staff/returns'))

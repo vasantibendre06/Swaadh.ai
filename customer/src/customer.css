@@ -199,3 +199,18 @@ fieldset.choices legend { font-weight: 600; margin-bottom: 8px; }
 .speak.unavailable { opacity: .75; }
 .listening-note { flex-basis: 100%; margin: 0; color: var(--brick); font-weight: 600; }
 @media (prefers-reduced-motion: reduce) { .speak.listening { animation: none; } }
+
+/* Staff answered: "On my way", "Coming in 1 minute" */
+.staff-reply[open] { display: grid; }
+.staff-reply::backdrop { background: rgb(0 0 0 / .15); }
+.staff-reply { position: fixed; inset: max(12px, env(safe-area-inset-top)) 12px auto 12px; width: auto; max-width: 520px; margin: 0 auto; color: inherit;
+  display: none; grid-template-columns: auto 1fr auto; gap: 12px; align-items: center; padding: 14px 14px 14px 16px;
+  border-radius: var(--radius); background: var(--card, #fff); border: 2px solid var(--leaf); box-shadow: 0 10px 30px rgb(0 0 0 / .18);
+  animation: staff-reply-in .3s ease-out; }
+.staff-reply .bell { font-size: 1.6rem; }
+.staff-reply p { margin: 0; }
+.staff-reply .title { font-weight: 700; font-size: 1.05rem; }
+.staff-reply .message { margin-top: 2px; color: var(--soft); }
+.staff-reply .main { min-width: 64px; }
+@keyframes staff-reply-in { from { transform: translateY(-24px); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .staff-reply { animation: none; } }

@@ -78,22 +78,36 @@ function ComplaintCard({ complaint, now, reload }: { complaint: Complaint; now: 
   )
 }
 
+const quickReplies: Record<HelpRequest['kind'], string[]> = {
+  WATER: ['On my way', 'Coming in 1 minute', 'Bringing it now'],
+  REFILL: ['On my way', 'Coming in 1 minute', 'Bringing it now'],
+  CALL_STAFF: ['On my way', 'Coming in 1 minute', 'Be there in 2 minutes'],
+  BILL: ['Bringing your bill now', 'Coming in 1 minute', 'On my way'],
+}
+
 function RequestCard({ request, now, reload }: { request: HelpRequest; now: number; reload: () => void }) {
   const [reply, setReply] = useState('')
   const action = useAction(reload)
-  const send = (status: 'ON_THE_WAY' | 'DONE') => action.run(() => api('POST', `/api/staff/requests/${request.id}`, { status, reply }))
+  const send = (status: 'ON_THE_WAY' | 'DONE', message = reply) =>
+    action.run(async () => { await api('POST', `/api/staff/requests/${request.id}`, { status, reply: message }); setReply('') })
   return (
     <li className={request.status === 'OPEN' ? 'card waiting' : 'card'}>
       <h2>Table {request.table}: {kindText[request.kind]}</h2>
       <p className="hint">Guest {request.guest}, {ago(request.createdAt, now)}. {request.status === 'ON_THE_WAY' ? 'Someone is on the way.' : 'Nobody has answered yet.'}</p>
       {request.note && <p className="why">{request.note}</p>}
       {request.reply && <p>You said: “{request.reply}”</p>}
-      <label className="reply">Message to the guest (optional)
+      <p className="hint">Tap to tell the guest. It pops up on their phone.</p>
+      <div className="quick-replies" role="group" aria-label="Quick replies to the guest">
+        {quickReplies[request.kind].map((text) => (
+          <button key={text} disabled={action.busy} onClick={() => send('ON_THE_WAY', text)}>{text}</button>
+        ))}
+      </div>
+      <label className="reply">Or write your own
         <input maxLength={200} value={reply} onChange={(e) => setReply(e.target.value)} placeholder="Coming in a minute" />
       </label>
       {action.error && <p className="error" role="alert">{action.error}</p>}
       <div className="actions">
-        {request.status === 'OPEN' && <button disabled={action.busy} onClick={() => send('ON_THE_WAY')}>On my way</button>}
+        {reply.trim() && <button disabled={action.busy} onClick={() => send('ON_THE_WAY')}>Send</button>}
         <button className="main" disabled={action.busy} onClick={() => send('DONE')}>Done</button>
       </div>
     </li>

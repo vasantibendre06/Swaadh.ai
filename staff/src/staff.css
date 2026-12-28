@@ -194,3 +194,26 @@
 .quick-label { font-size: .625rem; font-weight: 700; line-height: 1.1; text-align: center; }
 .out .quick-photo img { filter: grayscale(1); opacity: .6; }
 @media (max-width: 560px) { .menu-section li.with-photo { grid-template-columns: 56px 1fr auto; } .menu-section li.with-photo > button { grid-column: 2 / -1; justify-self: start; } }
+
+/* Owner's summary and what guests say */
+.summary ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 10px; }
+.summary li { display: grid; grid-template-columns: 28px 1fr; column-gap: 8px; row-gap: 2px; align-items: baseline; align-content: start; padding: 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--card, #fff); }
+.summary li .icon { grid-row: span 3; font-size: 1.25rem; }
+.summary li .label { color: var(--soft); font-size: .85rem; font-weight: 600; }
+.summary li strong { font-size: 1.05rem; }
+.summary li.good { border-color: color-mix(in srgb, var(--leaf) 40%, var(--line)); }
+.summary li.bad { border-color: color-mix(in srgb, var(--brick) 45%, var(--line)); }
+.talk { list-style: none; margin: 0; padding: 0; }
+.talk > li { padding: 12px 0; border-top: 1px solid var(--line); }
+.talk > li:first-child { border-top: 0; }
+.talk-head { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; }
+.badges { display: flex; gap: 6px; }
+.badge { padding: 2px 10px; border-radius: 999px; font-size: .85rem; font-weight: 600; }
+.badge.good { background: color-mix(in srgb, var(--leaf) 14%, transparent); color: var(--leaf); }
+.badge.bad { background: color-mix(in srgb, var(--brick) 12%, transparent); color: var(--brick); }
+.quotes { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 6px; }
+.quotes li { padding-left: 10px; border-left: 3px solid var(--line); }
+.quotes li.good { border-left-color: var(--leaf); }
+.quotes li.bad { border-left-color: var(--brick); }
+.quick-replies { display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0 10px; }
+.quick-replies button { min-height: 44px; padding: 0 14px; border-radius: 999px; }

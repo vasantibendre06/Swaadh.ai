@@ -1,0 +1,9 @@
+# Tests use a throwaway in-memory database. Set TEST_DATABASE_URL to run them on PostgreSQL instead.
+spring.datasource:
+  url: ${TEST_DATABASE_URL:jdbc:h2:mem:swaadh;MODE=PostgreSQL;DATABASE_TO_LOWER=TRUE;DEFAULT_NULL_ORDERING=HIGH;LOCK_TIMEOUT=10000;DB_CLOSE_DELAY=-1}
+  username: ${TEST_DATABASE_USER:sa}
+  password: ${TEST_DATABASE_PASSWORD:}
+swaadh:
+  pins:
+    kitchen: "1111"
+    staff: "2222"

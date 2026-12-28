@@ -1,0 +1,12 @@
+node_modules/
+dist/
+target/
+target.nosync/
+data/
+.env
+.DS_Store
+*.log
+# Build output (backend/target is a link into target.nosync) and copies iCloud makes of it
+target
+target [0-9]*/
+* [0-9].*

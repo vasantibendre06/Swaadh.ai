@@ -1,0 +1,88 @@
+{
+  "restaurant": { "name": "Swaadh Kitchen", "code": "swaadh-kitchen", "kind": "RESTAURANT", "area": "Koregaon Park", "city": "Pune" },
+  "_owner": "Development sign-in for the sample restaurant's owner. Only created while the development PINs are in use.",
+  "owner": { "name": "Demo Owner", "email": "owner@swaadh.test", "password": "JAVcOCJbA8SL60gx" },
+  "tables": 8,
+  "categories": [
+    { "name": "Starters", "dishes": [
+      { "name": "Paneer Tikka", "price": 280, "vegetarian": true, "spice": 2, "prepMinutes": 15,
+        "description": "Cubes of paneer marinated in spiced yoghurt and grilled in the tandoor.", "taste": "Smoky, tangy and creamy",
+        "ingredients": ["paneer", "yoghurt", "capsicum", "onion", "ginger", "garlic", "spices", "mustard oil"],
+        "allergens": ["milk", "mustard"], "preferences": ["LESS_SPICY", "LESS_OIL", "NO_ONION"] },
+      { "name": "Vegetable Samosa", "price": 120, "vegetarian": true, "spice": 1, "prepMinutes": 10,
+        "description": "Two crisp pastries filled with spiced potato and peas.", "taste": "Crisp, savoury and mildly spiced",
+        "ingredients": ["wheat flour", "potato", "green peas", "cumin", "coriander", "vegetable oil"],
+        "allergens": ["wheat (gluten)"], "preferences": [] },
+      { "name": "Chicken 65", "price": 320, "vegetarian": false, "spice": 3, "prepMinutes": 15,
+        "description": "Fried chicken tossed with curry leaves and red chilli.", "taste": "Hot, crisp and tangy",
+        "ingredients": ["chicken", "yoghurt", "egg", "rice flour", "curry leaves", "red chilli", "garlic", "vegetable oil"],
+        "allergens": ["milk", "egg"], "preferences": ["LESS_SPICY", "LESS_OIL"] }
+    ] },
+    { "name": "Mains", "dishes": [
+      { "name": "Butter Chicken", "price": 420, "vegetarian": false, "spice": 1, "prepMinutes": 20,
+        "description": "Tandoori chicken in a smooth tomato, butter and cashew sauce.", "taste": "Rich, creamy and slightly sweet",
+        "ingredients": ["chicken", "tomato", "butter", "cream", "cashew", "onion", "ginger", "garlic", "spices"],
+        "allergens": ["milk", "cashew (tree nut)"], "preferences": ["LESS_SPICY", "LESS_OIL"] },
+      { "name": "Dal Makhani", "price": 290, "vegetarian": true, "spice": 1, "prepMinutes": 15,
+        "description": "Black lentils and kidney beans simmered slowly with butter and cream.", "taste": "Earthy, smoky and creamy",
+        "ingredients": ["black lentils", "kidney beans", "butter", "cream", "tomato", "onion", "ginger", "garlic", "spices"],
+        "allergens": ["milk"], "preferences": ["LESS_SPICY", "LESS_OIL"] },
+      { "name": "Palak Paneer", "price": 310, "vegetarian": true, "spice": 1, "prepMinutes": 18,
+        "description": "Paneer in a smooth spinach sauce.", "taste": "Fresh, garlicky and mild",
+        "ingredients": ["paneer", "spinach", "onion", "garlic", "ginger", "cream", "spices"],
+        "allergens": ["milk"], "preferences": ["LESS_SPICY", "LESS_OIL", "NO_ONION"] },
+      { "name": "Chole Masala", "price": 260, "vegetarian": true, "spice": 2, "prepMinutes": 15,
+        "description": "Chickpeas in an onion and tomato gravy, cooked without dairy.", "taste": "Tangy, spiced and hearty",
+        "ingredients": ["chickpeas", "onion", "tomato", "ginger", "garlic", "dried mango powder", "spices", "vegetable oil"],
+        "allergens": [], "preferences": ["LESS_SPICY", "LESS_OIL"] }
+    ] },
+    { "name": "Breads and rice", "dishes": [
+      { "name": "Garlic Naan", "price": 80, "vegetarian": true, "spice": 0, "prepMinutes": 8,
+        "description": "Soft tandoor bread brushed with butter and garlic.", "taste": "Buttery and garlicky",
+        "ingredients": ["wheat flour", "yoghurt", "butter", "garlic", "coriander"],
+        "allergens": ["wheat (gluten)", "milk"], "preferences": ["LESS_OIL"] },
+      { "name": "Tandoori Roti", "price": 40, "vegetarian": true, "spice": 0, "prepMinutes": 6,
+        "description": "Whole wheat bread baked in the tandoor, served without butter.", "taste": "Plain, toasty and slightly smoky",
+        "ingredients": ["whole wheat flour", "water", "salt"],
+        "allergens": ["wheat (gluten)"], "preferences": [] },
+      { "name": "Chicken Biryani", "price": 380, "vegetarian": false, "spice": 2, "prepMinutes": 25,
+        "description": "Basmati rice layered with spiced chicken and fried onions.", "taste": "Fragrant, spiced and savoury",
+        "ingredients": ["basmati rice", "chicken", "yoghurt", "onion", "ghee", "saffron", "mint", "spices"],
+        "allergens": ["milk"], "preferences": ["LESS_SPICY", "LESS_OIL"] },
+      { "name": "Jeera Rice", "price": 160, "vegetarian": true, "spice": 0, "prepMinutes": 10,
+        "description": "Basmati rice tempered with cumin and ghee.", "taste": "Light, nutty and fragrant",
+        "ingredients": ["basmati rice", "cumin", "ghee", "coriander"],
+        "allergens": ["milk"], "preferences": ["LESS_OIL"] }
+    ] },
+    { "name": "Desserts", "dishes": [
+      { "name": "Gulab Jamun", "price": 130, "vegetarian": true, "spice": 0, "prepMinutes": 5,
+        "description": "Two warm milk dumplings in cardamom syrup.", "taste": "Very sweet, soft and floral",
+        "ingredients": ["milk solids", "wheat flour", "sugar", "cardamom", "rose water", "ghee"],
+        "allergens": ["milk", "wheat (gluten)"], "preferences": [] },
+      { "name": "Kesar Pista Kulfi", "price": 150, "vegetarian": true, "spice": 0, "prepMinutes": 3, "available": false,
+        "description": "Dense frozen milk dessert with saffron and pistachio.", "taste": "Creamy, nutty and sweet",
+        "ingredients": ["milk", "sugar", "saffron", "pistachio", "cardamom"],
+        "allergens": ["milk", "pistachio (tree nut)"], "preferences": [] }
+    ] },
+    { "name": "Soft drinks", "dishes": [
+      { "name": "Mango Lassi", "price": 140, "vegetarian": true, "spice": 0, "prepMinutes": 5,
+        "description": "Chilled yoghurt blended with mango.", "taste": "Sweet, thick and fruity",
+        "ingredients": ["yoghurt", "mango", "milk", "sugar"],
+        "allergens": ["milk"], "preferences": ["LESS_SUGAR", "NO_ICE"] },
+      { "name": "Fresh Lime Soda", "price": 90, "vegetarian": true, "spice": 0, "prepMinutes": 3,
+        "description": "Lime juice, soda, sugar and a pinch of salt.", "taste": "Sharp, fizzy and refreshing",
+        "ingredients": ["lime", "soda water", "sugar", "salt"],
+        "allergens": [], "preferences": ["LESS_SUGAR", "NO_ICE"] }
+    ] },
+    { "name": "Alcoholic drinks", "dishes": [
+      { "name": "Lager Beer (330 ml)", "price": 250, "vegetarian": true, "spice": 0, "prepMinutes": 2, "alcohol": true,
+        "description": "Chilled bottled lager. Staff check ID when serving.", "taste": "Crisp and lightly bitter",
+        "ingredients": ["water", "barley malt", "hops", "yeast"],
+        "allergens": ["barley (gluten)"], "preferences": [] },
+      { "name": "Red Wine (glass)", "price": 450, "vegetarian": true, "spice": 0, "prepMinutes": 2, "alcohol": true,
+        "description": "A 150 ml glass of dry red wine. Staff check ID when serving.", "taste": "Dry with dark fruit",
+        "ingredients": ["grapes", "sulphites"],
+        "allergens": ["sulphites"], "preferences": [] }
+    ] }
+  ]
+}

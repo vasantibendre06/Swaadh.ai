@@ -1,0 +1,1 @@
+{ "name": "@swaadh/staff", "private": true, "type": "module", "scripts": { "build": "vite build", "dev": "vite" }, "dependencies": { "@swaadh/shared": "*", "qrcode.react": "^4.2.0" } }

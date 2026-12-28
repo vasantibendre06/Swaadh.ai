@@ -1,0 +1,126 @@
+/* Both typefaces come from Indian foundry Ek Type, so rupee signs and Devanagari are drawn to match. */
+@import '@fontsource/baloo-2/600.css';
+@import '@fontsource/baloo-2/700.css';
+@import '@fontsource/mukta/400.css';
+@import '@fontsource/mukta/600.css';
+
+:root {
+  --ink: #26142b;
+  --soft: #665a6b;
+  --line: #dfdce2;
+  --page: #f4f4f1;
+  --card: #ffffff;
+  --beet: #7a1444;
+  --beet-dark: #5c0c32;
+  --turmeric: #ffc21a;
+  --leaf: #17693a;
+  --brick: #a92b18;
+  --radius: 12px;
+  color: var(--ink);
+  background: var(--page);
+  font: 400 1.0625rem/1.5 Mukta, system-ui, sans-serif;
+  -webkit-text-size-adjust: 100%;
+}
+* { box-sizing: border-box; }
+body { margin: 0; }
+h1, h2, h3, p, ul { margin: 0; }
+ul { padding: 0; list-style: none; }
+h1, h2, h3 { font-family: 'Baloo 2', Mukta, sans-serif; font-weight: 700; line-height: 1.2; text-wrap: balance; }
+button, input, textarea { font: inherit; color: inherit; }
+button {
+  min-height: 48px; padding: 0 18px; border: 1px solid var(--line); border-radius: var(--radius);
+  background: var(--card); font-weight: 600; cursor: pointer; touch-action: manipulation;
+}
+button:hover { border-color: var(--soft); }
+button.main { background: var(--beet); border-color: var(--beet); color: #fff; }
+button.main:hover { background: var(--beet-dark); }
+button.quiet { background: none; border-color: transparent; color: var(--beet); }
+button:disabled { opacity: .5; cursor: default; }
+:focus-visible { outline: 3px solid var(--turmeric); outline-offset: 2px; box-shadow: 0 0 0 2px var(--ink); }
+input, textarea { width: 100%; padding: 11px 14px; border: 1px solid #8f8495; border-radius: var(--radius); background: #fff; }
+.error { color: var(--brick); font-weight: 600; }
+.money { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.offline { padding: 8px 16px; background: var(--turmeric); color: var(--ink); font-weight: 600; text-align: center; }
+
+.sheet { width: 100%; max-width: 560px; max-height: 90dvh; margin: auto auto 0; padding: 0; border: 0; border-radius: 20px 20px 0 0; background: var(--card); color: inherit; }
+.sheet::backdrop { background: rgb(38 20 43 / .55); }
+.sheet-body { padding: 0 20px max(20px, env(safe-area-inset-bottom)); }
+.sheet-head { position: sticky; top: 0; z-index: 1; background: var(--card); display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 0 8px; }
+.sheet-head .quiet { margin-right: -14px; }
+.sheet-open { overflow: hidden; }
+@media (min-width: 700px) { .sheet { margin: auto; border-radius: 20px; } }
+@media (prefers-reduced-motion: no-preference) {
+  .sheet[open] { animation: rise .2s ease-out; }
+  @keyframes rise { from { transform: translateY(24px); opacity: 0; } }
+}
+
+.pin-screen { min-height: 100dvh; display: grid; place-items: center; padding: 24px; }
+.pin-screen form { width: 100%; max-width: 340px; display: grid; gap: 12px; }
+.pin-screen h1 { font-size: 2rem; margin-bottom: 8px; }
+.pin-screen label { font-weight: 600; }
+.pin-screen input { min-height: 60px; font-size: 1.75rem; letter-spacing: .3em; text-align: center; }
+
+/* Sign-in: code, owner and create account */
+.pin-screen input.text { font-size: 1.125rem; letter-spacing: normal; text-align: left; min-height: 50px; }
+.pin-screen .mode { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.pin-screen .mode [aria-checked="true"] { background: var(--beet); border-color: var(--beet); color: #fff; }
+.pin-screen .hint { color: var(--soft); font-size: .9375rem; }
+.pin-screen .new-here { margin-top: 8px; padding-top: 14px; border-top: 1px solid var(--line); }
+button.link { min-height: 44px; padding: 0; border: 0; background: none; color: var(--beet); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; text-align: left; }
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+select { width: 100%; min-height: 48px; padding: 10px 12px; border: 1px solid #8f8495; border-radius: var(--radius); background: #fff; font: inherit; color: inherit; }
+
+/* Create your restaurant */
+.signup-screen { min-height: 100dvh; display: grid; justify-items: center; padding: 0 16px 40px; }
+.signup { width: 100%; max-width: 480px; }
+.signup-top { display: flex; align-items: center; justify-content: space-between; padding: 14px 0; }
+.signup-top .brand { font-family: var(--display, inherit); font-size: 1.5rem; font-weight: 800; color: var(--beet); }
+.signup-card { display: grid; gap: 18px; padding: 24px 20px; border-radius: 18px; background: var(--card); box-shadow: 0 1px 2px rgb(38 20 43 / .06), 0 8px 24px rgb(38 20 43 / .06); }
+.signup h1 { font-size: 1.625rem; line-height: 1.2; outline: none; }
+.signup .lead { margin-top: -10px; color: var(--soft); }
+.signup .fields { display: grid; gap: 16px; }
+.signup .field { display: grid; gap: 6px; }
+.signup .label, .signup legend { font-weight: 600; font-size: .9375rem; }
+.signup .hint { color: var(--soft); font-size: .875rem; font-weight: 400; }
+.signup input { min-height: 50px; font-size: 1rem; letter-spacing: normal; text-align: left; }
+.signup .two { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; align-items: start; }
+
+.progress { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin: 0; padding: 0; list-style: none; }
+.progress li { display: grid; gap: 6px; justify-items: start; color: var(--soft); font-size: .8125rem; font-weight: 600; }
+.progress li::before { content: ""; width: 100%; height: 4px; border-radius: 2px; background: var(--line); }
+.progress li.done::before, .progress li.now::before { background: var(--beet); }
+.progress li.now { color: var(--ink); }
+.progress .dot { display: none; }
+
+.with-button, .with-suffix { position: relative; }
+.with-button input { padding-right: 76px; }
+.reveal { position: absolute; right: 4px; top: 4px; bottom: 4px; min-height: 0; padding: 0 14px; border: 0; background: none; color: var(--beet); font-weight: 600; }
+.with-suffix input { padding-right: 36px; }
+.with-suffix span { position: absolute; right: 14px; top: 50%; transform: translateY(-50%); color: var(--soft); font-weight: 600; }
+
+.signup fieldset.choices { display: grid; gap: 10px; margin: 0; padding: 0; border: 0; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip { position: relative; display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; border: 1px solid #cfc8d3; border-radius: 999px; background: #fff; font-weight: 600; cursor: pointer; }
+.chip input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.chip.on { border-color: var(--beet); background: var(--beet); color: #fff; }
+.chip:has(:focus-visible) { outline: 3px solid var(--beet); outline-offset: 2px; }
+
+.counter { display: grid; grid-template-columns: 50px 1fr 50px; align-items: center; min-height: 50px; border: 1px solid #8f8495; border-radius: var(--radius); overflow: hidden; }
+.counter button { min-height: 48px; padding: 0; border: 0; border-radius: 0; background: #f4f1f5; font-size: 1.375rem; font-weight: 600; }
+.counter button:disabled { color: #b9b0bd; }
+.counter output { text-align: center; font-size: 1.125rem; font-weight: 700; }
+
+.pins { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.pin { display: grid; gap: 6px; padding: 12px; border-radius: var(--radius); background: #f7f3f8; }
+.pin input { min-height: 48px; font-family: ui-monospace, Menlo, monospace; font-size: 1.375rem; font-weight: 700; letter-spacing: .2em; text-align: center; background: #fff; }
+button.link.small { min-height: 36px; font-size: .9375rem; justify-self: start; }
+
+.summary { display: grid; gap: 2px; padding: 14px 16px; border-left: 4px solid var(--turmeric); border-radius: 8px; background: #fffaf0; }
+.summary span { color: var(--soft); font-size: .9375rem; }
+
+.signup .actions { display: flex; gap: 10px; }
+.signup .actions .main { flex: 1; }
+.signup .actions .back { min-width: 96px; }
+@media (max-width: 360px) { .signup .two, .pins { grid-template-columns: 1fr; } }
+.signup .actions .back { flex: 0 0 auto; width: auto; min-width: 0; padding: 0 22px; }
+.signup legend { padding: 0; }

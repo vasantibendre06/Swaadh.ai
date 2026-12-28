@@ -1,0 +1,45 @@
+server:
+  port: ${PORT:8090}
+  # Phones on the same Wi-Fi need to reach the app, so it listens on every network address.
+  shutdown: immediate
+
+spring:
+  application.name: swaadh
+  datasource:
+    # Development uses a local file database. For PostgreSQL set DATABASE_URL, DATABASE_USER and DATABASE_PASSWORD.
+    url: ${DATABASE_URL:jdbc:h2:file:${SWAADH_DATA_DIR:./data}/swaadh;MODE=PostgreSQL;DATABASE_TO_LOWER=TRUE;DEFAULT_NULL_ORDERING=HIGH;LOCK_TIMEOUT=10000}
+    username: ${DATABASE_USER:sa}
+    password: ${DATABASE_PASSWORD:}
+  jpa:
+    open-in-view: false
+    hibernate.ddl-auto: validate
+
+swaadh:
+  restaurant-name: ${RESTAURANT_NAME:Swaadh Kitchen}
+  tax-percent: ${TAX_PERCENT:5}
+  # Address printed in QR codes. Empty means: work out this computer's Wi-Fi address.
+  public-url: ${PUBLIC_URL:}
+  # A second, https port so phones allow the microphone. See "Trying it on your phone" in the README.
+  https-port: ${HTTPS_PORT:0}
+  https-keystore: ${HTTPS_KEYSTORE:}
+  https-keystore-password: ${HTTPS_KEYSTORE_PASSWORD:}
+  # "Today" in the owner's figures starts at midnight here.
+  time-zone: ${TIME_ZONE:Asia/Kolkata}
+  # Loaded only when the database is empty.
+  sample-data: ${SAMPLE_DATA:classpath:sample-data/restaurant.json}
+  # The AI waiter. Everything runs free on this computer through Ollama (https://ollama.com).
+  # To use a hosted model later, set AI_PROVIDER=openai (any OpenAI-compatible service), AI_BASE_URL, AI_MODEL and AI_API_KEY.
+  ai:
+    enabled: ${AI_ENABLED:true}
+    provider: ${AI_PROVIDER:ollama}
+    model: ${AI_MODEL:qwen3.5:4b}
+    base-url: ${AI_BASE_URL:http://localhost:11434}
+    api-key: ${AI_API_KEY:}
+    timeout-seconds: ${AI_TIMEOUT_SECONDS:90}
+    temperature: ${AI_TEMPERATURE:0.2}
+    context-tokens: ${AI_CONTEXT_TOKENS:8192}
+  # PINs for the first restaurant only, when it is made from the sample data or an older database.
+  # Every restaurant's owner changes its PINs in Settings.
+  pins:
+    kitchen: "${KITCHEN_PIN:1111}"
+    staff: "${STAFF_PIN:2222}"

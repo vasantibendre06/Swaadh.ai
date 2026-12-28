@@ -1,0 +1,58 @@
+package ai.swaadh.config;
+
+import java.io.IOException;
+
+import org.springframework.context.annotation.Configuration;
+import org.springframework.stereotype.Component;
+import org.springframework.web.filter.OncePerRequestFilter;
+import org.springframework.web.servlet.config.annotation.InterceptorRegistry;
+import org.springframework.web.servlet.config.annotation.ViewControllerRegistry;
+import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
+
+import ai.swaadh.signin.SignInCheck;
+import jakarta.servlet.FilterChain;
+import jakarta.servlet.ServletException;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+
+/** Page addresses for the three web apps, and the sign-in check on kitchen and staff requests. */
+@Configuration
+class WebConfig implements WebMvcConfigurer {
+    private final SignInCheck signInCheck;
+
+    WebConfig(SignInCheck signInCheck) {
+        this.signInCheck = signInCheck;
+    }
+
+    @Override
+    public void addViewControllers(ViewControllerRegistry pages) {
+        pages.addViewController("/t/{table}").setViewName("forward:/customer/index.html");
+        pages.addViewController("/kitchen").setViewName("forward:/kitchen/index.html");
+        pages.addViewController("/staff").setViewName("forward:/staff/index.html");
+        pages.addRedirectViewController("/", "/staff");
+    }
+
+    @Override
+    public void addInterceptors(InterceptorRegistry checks) {
+        checks.addInterceptor(signInCheck).addPathPatterns("/api/kitchen/**", "/api/staff/**");
+    }
+
+    @Component
+    static class SecurityHeaders extends OncePerRequestFilter {
+        @Override
+        protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain chain)
+                throws ServletException, IOException {
+            response.setHeader("X-Content-Type-Options", "nosniff");
+            response.setHeader("X-Frame-Options", "DENY");
+            // The table's secret code is in the page address, so it must not leak to other sites.
+            response.setHeader("Referrer-Policy", "no-referrer");
+            response.setHeader("Content-Security-Policy",
+                    "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; frame-ancestors 'none'");
+            // Dish photos are public and change address when they change, so phones may keep them.
+            if (request.getRequestURI().startsWith("/api/") && !request.getRequestURI().matches("/api/dishes/\\d+/image")) {
+                response.setHeader("Cache-Control", "no-store");
+            }
+            chain.doFilter(request, response);
+        }
+    }
+}
